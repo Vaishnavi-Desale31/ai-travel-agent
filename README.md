@@ -6,9 +6,9 @@ A chat-based travel assistant built with Spring Boot and Spring AI. It uses an L
 (The free Render instance sleeps when idle, so the first load can take about a minute.)
 
 ## Screenshots
-![Flights and hotels](screenshot1.png)
-![Trip plan](screenshot2.png)
-![Budget suggestion](screenshot3.png)
+![Flights and hotels](Screenshot1.png)
+![Trip plan](Screenshot2.png)
+![Budget suggestion](Screenshot3.png)
 
 ## Features
 - Chat interface with light and dark mode
