@@ -1,0 +1,37 @@
+name: CI_CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify
+
+        env:
+          GROQ_API_KEY: dummy-key-for-tests
+      - name: Check the Docker image builds
+        run: docker build -t ai-travel-agent .
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.evnet_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        run: curl --fail -X POST "$HOOK"
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL}}
