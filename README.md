@@ -9,6 +9,7 @@ A chat-based travel assistant built with Spring Boot and Spring AI. It uses an L
 ![Flights and hotels](Screenshot1.png)
 ![Trip plan](Screenshot2.png)
 ![Budget suggestion](Screenshot3.png)
+![CI/CD pipeline](screenshot-cicd.png)
 
 ## Features
 - Chat interface with light and dark mode
