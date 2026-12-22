@@ -1,10 +1,10 @@
-
 package com.travel.AI_travel_agent.tools;
 
 import com.travel.AI_travel_agent.model.Flight;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -13,12 +13,12 @@ public class FlightTools {
 
     // DEMO DATA ONLY - NOT REAL-TIME FLIGHT AVAILABILITY
     private final List<Flight> flights = List.of(
-            new Flight("IndiGo", "Delhi", "Goa", "2026-12-20", 4200),
-            new Flight("Air India", "Delhi", "Goa", "2026-12-20", 5600),
-            new Flight("SpiceJet", "Delhi", "Goa", "2026-12-20", 3900),
-            new Flight("IndiGo", "Delhi", "Mumbai", "2026-12-20", 3500),
-            new Flight("Air India", "Delhi", "Mumbai", "2026-12-20", 4800),
-            new Flight("SpiceJet", "Delhi", "Mumbai", "2026-12-20", 3200)
+            new Flight("IndiGo", "Delhi", "Goa", "daily", 4200),
+            new Flight("Air India", "Delhi", "Goa", "daily", 5600),
+            new Flight("SpiceJet", "Delhi", "Goa", "daily", 3900),
+            new Flight("IndiGo", "Delhi", "Mumbai", "daily", 3500),
+            new Flight("Air India", "Delhi", "Mumbai", "daily", 4800),
+            new Flight("SpiceJet", "Delhi", "Mumbai", "daily", 3200)
     );
 
     @Tool(
@@ -28,19 +28,23 @@ public class FlightTools {
     public String searchFlight(String source, String destination, String date) {
         System.out.println("searchFlight: [" + source + "] [" + destination + "] [" + date + "]");
 
+        if (LocalDate.parse(date).isBefore(LocalDate.now())) {
+            return "That date is in the past. Ask the user for a future date.";
+        }
+
+        // Sample flights run every day, so only the route is filtered.
         List<Flight> found = flights.stream()
                 .filter(f -> source.toLowerCase().contains(f.getSource().toLowerCase())
-                        && destination.toLowerCase().contains(f.getDestination().toLowerCase())
-                        && f.getDate().equals(date.trim()))
+                        && destination.toLowerCase().contains(f.getDestination().toLowerCase()))
                 .toList();
 
         if (found.isEmpty()) {
-            return "No sample flights found for this route and date.";
+            return "No sample flights found for this route.";
         }
 
         return "Sample flights (not live data):\n" + found.stream()
                 .map(f -> f.getAirline() + ", " + f.getSource() + " to " + f.getDestination()
-                        + ", " + f.getDate() + ", ₹" + f.getPrice())
+                        + ", " + date + ", ₹" + f.getPrice())
                 .collect(Collectors.joining("\n"));
     }
 }

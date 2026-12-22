@@ -11,8 +11,6 @@ import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.time.LocalDate;
-
 @Configuration
 @RequiredArgsConstructor
 public class AiConfig {
@@ -31,14 +29,6 @@ public class AiConfig {
     @Bean
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
         return builder
-                .defaultSystem("""
-                    You are an AI travel planning assistant.
-                    Today's date is %s.
-                    Use a tool only when the user asks about flights, hotels or weather.
-                    Never invent flight, hotel or weather results.
-                    Say clearly when results are sample data.
-                    Keep answers short and well structured.
-                    """.formatted(LocalDate.now()))
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultTools(flightTools, hotelTools, weatherTools)
                 .build();
