@@ -1,9 +1,11 @@
 package com.travel.AI_travel_agent.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -11,15 +13,18 @@ public class WeatherTools {
 
     // Latitude and longitude of the cities we support
     private final Map<String, String> cities = Map.of(
-            "goa", "latitude=15.50&longitude=73.83",
-            "mumbai", "latitude=19.08&longitude=72.88",
-            "delhi", "latitude=28.61&longitude=77.21");
+            "goa", "lat=15.50&lon=73.83",
+            "mumbai", "lat=19.08&lon=72.88",
+            "delhi", "lat=28.61&lon=77.21");
 
     private final RestClient restClient = RestClient.create();
 
+    @Value("${openweather.api-key:}")
+    private String apiKey;
+
     @Tool(
             name = "getForecast",
-            description = "Get the live weather forecast for Goa, Mumbai or Delhi. date is yyyy-MM-dd, from today up to 15 days ahead. Temperatures are in Celsius."
+            description = "Get the weather forecast for Goa, Mumbai or Delhi. date is yyyy-MM-dd, within the next 4 days."
     )
     public String getForecast(String city, String date) {
         String location = cities.get(city.toLowerCase());
@@ -27,12 +32,23 @@ public class WeatherTools {
             return "Weather is available only for Goa, Mumbai and Delhi.";
         }
 
-        // Free API, no key needed. The model reads the JSON reply.
-        return restClient.get()
-                .uri("https://api.open-meteo.com/v1/forecast?" + location
-                        + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-                        + "&timezone=auto&start_date=" + date + "&end_date=" + date)
+        Map<?, ?> response = restClient.get()
+                .uri("https://api.openweathermap.org/data/2.5/forecast?" + location
+                        + "&units=metric&appid=" + apiKey)
                 .retrieve()
-                .body(String.class);
+                .body(Map.class);
+
+        // The API returns one entry every 3 hours; keep those for the asked date
+        String result = ((List<?>) response.get("list")).stream()
+                .map(item -> (Map<?, ?>) item)
+                .filter(item -> item.get("dt_txt").toString().startsWith(date))
+                .map(item -> item.get("dt_txt") + " UTC: "
+                        + ((Map<?, ?>) item.get("main")).get("temp") + " C, "
+                        + ((Map<?, ?>) ((List<?>) item.get("weather")).get(0)).get("description"))
+                .reduce("", (all, line) -> all + line + "\n");
+
+        return result.isEmpty()
+                ? "No forecast is available for that date."
+                : "REAL live forecast from OpenWeatherMap (not sample data):\n" + result;
     }
 }
