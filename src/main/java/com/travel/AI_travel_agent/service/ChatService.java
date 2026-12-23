@@ -34,6 +34,7 @@ public class ChatService {
                 .advisors(a ->
                         a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call()
-                .content();
+                .content()
+                .replace("**", "");
     }
 }
