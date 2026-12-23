@@ -38,13 +38,15 @@ public class WeatherTools {
                 .retrieve()
                 .body(Map.class);
 
-        // The API returns one entry every 3 hours; keep those for the asked date
+        // The API gives one entry every 3 hours; convert each to Indian time
         String result = ((List<?>) response.get("list")).stream()
                 .map(item -> (Map<?, ?>) item)
-                .filter(item -> item.get("dt_txt").toString().startsWith(date))
-                .map(item -> item.get("dt_txt") + " UTC: "
-                        + ((Map<?, ?>) item.get("main")).get("temp") + " C, "
+                .map(item -> java.time.Instant.ofEpochSecond(((Number) item.get("dt")).longValue())
+                        .atZone(java.time.ZoneId.of("Asia/Kolkata"))
+                        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                        + " IST: " + ((Map<?, ?>) item.get("main")).get("temp") + " C, "
                         + ((Map<?, ?>) ((List<?>) item.get("weather")).get(0)).get("description"))
+                .filter(line -> line.startsWith(date))
                 .reduce("", (all, line) -> all + line + "\n");
 
         return result.isEmpty()
